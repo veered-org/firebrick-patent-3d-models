@@ -1,6 +1,7 @@
 // Patent look-up for Firebrick: a small fetch handler for a Cloudflare Worker (or any server with fetch).
 //   GET api/patent?n=US6612440   the patent's title, abstract, text, reference numerals and list of drawing sheets (from Google Patents)
 //   GET api/fig?u=...            one drawing sheet (only from Google's patent image store)
+//     Google refuses most data-center addresses, Cloudflare's included; then a US patent comes from the USPTO scan and a foreign one has to be uploaded.
 //   GET api/pdf?n=US6612440      the full PDF of a US patent or published application (from the USPTO)
 //   GET api/model?n=6612440      a finished model, when the library has one
 // Nothing is stored or logged here. Browsers cannot read these sites directly (no CORS), which is the only reason this exists.
@@ -61,7 +62,7 @@ export async function api(request, what) {
       return r.ok && /^image\/(png|jpeg|gif)/.test(t) ? pass(r, t, 604800) : json({ error: 'The drawing could not be fetched.' }, 502);
     }
     const p = parseNumber(q.get('n'));
-    if (!p) return json({ error: 'That does not look like a patent number. Try 6,612,440 or D745,738 or US 2020/0012345 or EP1234567B1.' }, 400);
+    if (!p) return json({ error: 'That does not look like a patent number. Try 6,612,440 or D745,738 or 2020/0012345.' }, 400);
     if (what === 'model') {
       if (p.cc !== 'US' || p.kind) return json({ none: true });
       const r = await get(LIBRARY + p.num + '.js', 10000), t = r.ok ? await r.text() : '';
@@ -72,7 +73,7 @@ export async function api(request, what) {
       if (r && r.ok) { const d = readGoogle(await r.text(), p); if (d.title || d.figs.length) return json(d, 200, 86400); }
       if (r && r.status === 404 && p.cc !== 'US') return json({ error: `${p.id} was not found. Check the number and its two-letter country code.` }, 404);
       if (p.cc === 'US') return json({ id: p.id, cc: p.cc, num: p.num, title: '', abstract: '', text: '', figs: [], numerals: {}, pdf: true, source: 'USPTO' });
-      return json({ error: 'The patent could not be fetched just now. Try again in a minute, or upload its PDF.' }, 502);
+      return json({ error: `${p.id} has to be uploaded: only US patents can be fetched by number here. Get its PDF from Google Patents, then drop it on this page.`, link: `https://patents.google.com/patent/${p.id}/en` }, 422);
     }
     if (what === 'pdf') {
       if (p.cc !== 'US') return json({ error: 'Only US patents can be fetched as a PDF. Upload the PDF instead.' }, 400);

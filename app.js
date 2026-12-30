@@ -16,7 +16,7 @@ const label = d => !d.id ? 'Uploaded drawings' : d.cc === 'US' ? 'US ' + commas(
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function download(href, name) { const a = document.createElement('a'); a.href = href; a.download = name; document.body.append(a); a.click(); a.remove(); if (href.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(href), 60000); }
 async function api(what, q) { let r; try { r = await fetch(API + what + '?' + new URLSearchParams(q), { signal: abort?.signal }); } catch (e) { if (e.name === 'AbortError') throw e; throw new Error('The patent look-up could not be reached. Check your connection, or upload the PDF.'); }
-  if (/json/.test(r.headers.get('content-type') || '')) { const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || 'The patent look-up failed.'); return j; }
+  if (/json/.test(r.headers.get('content-type') || '')) { const j = await r.json(); if (!r.ok || j.error) throw Object.assign(new Error(j.error || 'The patent look-up failed.'), { link: j.link }); return j; }
   if (!r.ok) throw new Error(r.status === 429 ? 'Too many look-ups just now. Wait a minute and try again.' : 'The patent look-up failed. Upload the PDF instead.'); return r.blob(); }
 
 /* ---------- the sandboxed stage ---------- */
@@ -97,7 +97,8 @@ async function open(again) {
 function start(t) { turn++; abort?.abort(); abort = new AbortController(); status(''); busy(t); return turn; }
 function finish() { busy(''); abort = null; }
 function fail(e, my) { if (my !== turn) return; finish(); if (e.name === 'AbortError' || e.message === 'replaced') return;
-  status(e.why === 'webgl' ? 'This browser cannot draw 3D (WebGL is off). Try another browser.' : e.message, 'bad'); }
+  status(e.why === 'webgl' ? 'This browser cannot draw 3D (WebGL is off). Try another browser.' : e.message, 'bad');
+  if (/^https:\/\/patents\.google\.com\//.test(e.link || '')) { const a = document.createElement('a'); a.href = e.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open it on Google Patents'; $('#status').append(' ', a); } }
 $('#stop').onclick = () => { turn++; abort?.abort(); finish(); if (doc?.sheets.length) $('#make').hidden = false; status('Stopped.'); };
 
 /* ---------- uploads ---------- */

@@ -103,7 +103,7 @@ body.drop #stage{outline:3px dashed var(--accent);outline-offset:-8px}
     <h2>1. Choose the patent</h2>
     <label class="f" for="n">Patent number</label>
     <div class="row"><input type="text" id="n" placeholder="6,612,440" autocomplete="off" spellcheck="false" maxlength="40"><button class="btn main" id="go">Open</button></div>
-    <p class="hint">US patents, designs (D745,738), published applications (2020/0012345), and foreign patents with their country code (EP1234567B1).</p>
+    <p class="hint">US patents, designs (D745,738) and published applications (2020/0012345). For a foreign patent, upload its PDF.</p>
     <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.json" multiple hidden>
     <button type="button" class="btn wide" id="up">Upload a PDF or drawings</button>
   </form>
@@ -190,6 +190,6 @@ body.drop #stage{outline:3px dashed var(--accent);outline-offset:-8px}
 </div>
 </main>
 <div class="fine">Each model is an illustration drawn by Claude from the patent's figures. Proportions are approximate, hidden parts may be assumed, and the patent itself controls. Not legal advice.</div>
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>
