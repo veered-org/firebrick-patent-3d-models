@@ -4,6 +4,8 @@ Type a patent number, or upload the drawings, and get a 3D model you can turn. E
 
 ![A patent shown as a labeled 3D model](docs/screenshot.png)
 
+*Need a patent attorney? [Feigin and Fridman](https://PatentLawNY.com), patent and trademark law firm: [PatentLawNY.com](https://PatentLawNY.com). Attorney Advertising.*
+
 ## What it does
 - **Any US patent number:** patents back to the 1800s, design patents, reissues, plant patents and published applications.
 - **Or a file:** any patent PDF, foreign ones included, a scan, or PNG and JPG drawings.
