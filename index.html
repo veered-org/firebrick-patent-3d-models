@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patent to 3D Model</title>
+<meta name="description" content="Type a patent number or upload the drawings and get a 3D model you can turn: parts labeled with their reference numerals, click a part to highlight it, standard views, and JPG or PDF export.">
+<!-- SITE-HEAD -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap">
+<style>
+:root{--accent:#B22222;--accent2:#8E1919;--soft:#FBEDEC;--hi:#C9A227;--ink:#1F2937;--muted:#5B6474;--line:#E1E4EA;--page:#EEF0F3;--bar:#4A0F0F;--ok:#1E7F4F}
+/* BRAND-VARS */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font-family:'Lexend',Arial,sans-serif;font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+.bar{background:var(--bar);color:#fff;display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:3px solid var(--hi)}
+.bar h1{font-weight:600;font-size:16px;margin:0}
+.bar a{color:#fff;margin-left:auto;font-size:13px}
+main{display:grid;grid-template-columns:310px minmax(0,1fr) 320px;height:max(620px,calc(100vh - 150px));background:#fff}
+.col{overflow:auto;padding:14px;min-height:0}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line)}
+h2{font-size:15px;margin:0 0 8px;font-weight:600}
+.sec{margin:0 0 18px}
+label.f{display:block;margin:0 0 8px;font-size:13px;color:var(--muted)}
+input[type=text],input[type=password],select,textarea{width:100%;border:1px solid #C9CED8;border-radius:7px;padding:7px 9px;background:#fff;color:var(--ink)}
+textarea{min-height:74px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center}
+.row>input{flex:1;min-width:0}
+.btn{border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:8px;padding:7px 14px;font-weight:500;white-space:nowrap}
+.btn:hover:enabled{background:var(--soft)}
+.btn.main{background:var(--accent);color:#fff}
+.btn.main:hover:enabled{background:var(--accent2)}
+.btn.wide{width:100%}
+.btn:disabled,.tool:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0}
+.lk{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline}
+.chk{display:flex;gap:7px;align-items:center;font-size:13px;margin:6px 0}
+.chk input{accent-color:var(--accent)}
+#status{padding:9px 11px;border-radius:8px;background:#F3F5F8;margin:0 0 14px;overflow-wrap:anywhere}
+#status.bad{background:#FDECEA;color:#8E1919}
+#status.good{background:#E9F5EE;color:#14593A}
+#sheets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:270px;overflow:auto;padding:2px}
+#sheets label{position:relative;border:2px solid var(--line);border-radius:6px;background:#fff;height:86px;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+#sheets label.on{border-color:var(--accent)}
+#sheets img{max-width:100%;max-height:82px}
+#sheets label:not(.on) img{opacity:.35}
+#sheets input{position:absolute;left:4px;top:4px;accent-color:var(--accent)}
+#mid{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tools{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.tools.low{border:0;border-top:1px solid var(--line)}
+.tool{border:1px solid #C9CED8;background:#fff;border-radius:7px;padding:5px 11px;font-size:13px}
+.tool:hover:enabled{background:#F3F5F8}
+.tool[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tools select{width:auto;padding:5px 7px;font-size:13px}
+.tools label{display:flex;gap:7px;align-items:center;font-size:13px}
+.tools input[type=range]{width:120px;accent-color:var(--accent)}
+.gap{flex:1}
+#stage{position:relative;flex:1;min-height:300px;background:#fff}
+#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;color:var(--muted);background:#fff}
+#empty .big{font-size:20px;color:var(--ink);margin:0}
+#empty p{margin:0;max-width:36em}
+#tries{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#tries button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;width:150px;font-size:13px}
+#tries button:hover{border-color:var(--accent)}
+#tries img{display:block;width:100%;height:96px;object-fit:contain}
+#busy{position:absolute;inset:0;background:rgba(255,255,255,.88);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:20px}
+#busy .spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#busy .spin{animation-duration:4s}}
+.part{display:grid;grid-template-columns:26px 44px minmax(0,1fr) 22px;gap:5px;align-items:center;padding:4px;border-radius:8px}
+.part.on{background:var(--soft)}
+.part .pick{width:24px;height:24px;border-radius:6px;border:1.5px solid #C9CED8;background:#fff;padding:0}
+.part.on .pick{background:var(--hl,#D42A2A);border-color:var(--hl,#D42A2A)}
+.part input[type=text]{padding:4px 6px;border-color:transparent;background:transparent}
+.part input[type=text]:hover,.part input[type=text]:focus{border-color:#C9CED8;background:#fff}
+.part input.ref{font-weight:600;color:var(--accent2)}
+.part input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px}
+.head{display:grid;grid-template-columns:26px 44px minmax(0,1fr) 40px;gap:5px;font-size:12px;color:var(--muted);padding:0 4px}
+.head span:last-child{text-align:right}
+#ttl{font-size:16px;font-weight:600;margin:0;overflow-wrap:anywhere}
+#num{color:var(--muted);font-size:13px}
+details summary{cursor:pointer;font-weight:500;margin:4px 0 8px}
+ol{margin:0 0 8px;padding-left:18px}ol li{margin-bottom:7px}
+.fine{font-size:12px;color:var(--muted);padding:9px 16px;background:#fff;border-top:1px solid var(--line)}
+body.drop #stage{outline:3px dashed var(--accent);outline-offset:-8px}
+@media (max-width:1080px){main{grid-template-columns:280px minmax(0,1fr);height:auto}#right{grid-column:1/-1;border:0;border-top:1px solid var(--line)}#stage{min-height:440px}}
+@media (max-width:720px){main{display:block}.col{overflow:visible}#left{border:0}#stage{height:62vh;min-height:320px}#mid{border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="bar"><h1>Patent to 3D Model</h1><!-- BRAND --><a href="https://veered.org/patent-3d-model-maker/">About</a></div>
+<main>
+<div class="col" id="left">
+  <form class="sec" id="find">
+    <h2>1. Choose the patent</h2>
+    <label class="f" for="n">Patent number</label>
+    <div class="row"><input type="text" id="n" placeholder="6,612,440" autocomplete="off" spellcheck="false" maxlength="40"><button class="btn main" id="go">Open</button></div>
+    <p class="hint">US patents, designs (D745,738), published applications (2020/0012345), and foreign patents with their country code (EP1234567B1).</p>
+    <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.json" multiple hidden>
+    <button type="button" class="btn wide" id="up">Upload a PDF or drawings</button>
+  </form>
+  <div id="status" role="status" hidden></div>
+  <div id="make" hidden>
+    <div class="sec">
+      <h2>2. Check the drawings</h2>
+      <div id="sheets"></div>
+      <p class="hint" id="shnote">Up to 10 are used. Pick the ones that show the object best.</p>
+      <label class="f" for="hint">Anything to know? (optional)</label>
+      <input type="text" id="hint" placeholder="Use the version in Figure 4" maxlength="400">
+    </div>
+    <div class="sec">
+      <h2>3. Build the model</h2>
+      <label class="f" for="key">Your Claude API key</label>
+      <input type="password" id="key" placeholder="sk-ant-…" autocomplete="off">
+      <label class="chk"><input type="checkbox" id="remember"> Remember it in this browser</label>
+      <div class="row" style="margin:8px 0">
+        <select id="model" aria-label="Claude model"><option value="claude-opus-5-6">Opus 5.6 (best likeness)</option><option value="claude-sonnet-5-6">Sonnet 5.6 (half the price)</option></select>
+      </div>
+      <button class="btn main wide" id="build">Build the 3D model</button>
+      <p class="hint" id="price"></p>
+      <p class="hint">The drawings go straight from your browser to Anthropic under your key, and nowhere else. <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Get a key</a></p>
+      <details id="chat"><summary>No key? Use your Claude chat</summary>
+        <ol>
+          <li><button type="button" class="lk" id="savedraw">Save the drawings</button> and <button type="button" class="lk" id="copyask">copy the instructions</button>.</li>
+          <li>In a new <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude chat</a>, attach the drawings, paste the instructions and send.</li>
+          <li>Paste the whole answer here:</li>
+        </ol>
+        <textarea id="answer" aria-label="Claude's answer"></textarea>
+        <button type="button" class="btn wide" id="useanswer">Show this model</button>
+      </details>
+    </div>
+  </div>
+</div>
+<div id="mid">
+  <div class="tools" id="views" role="group" aria-label="Views">
+    <button class="tool" data-v="angled" disabled>Angled</button><button class="tool" data-v="front" disabled>Front</button><button class="tool" data-v="back" disabled>Back</button><button class="tool" data-v="left" disabled>Left</button><button class="tool" data-v="right" disabled>Right</button><button class="tool" data-v="top" disabled>Top</button><button class="tool" data-v="bottom" disabled>Bottom</button>
+    <span class="gap"></span>
+    <button class="tool" id="zin" aria-label="Zoom in" disabled>+</button><button class="tool" id="zout" aria-label="Zoom out" disabled>−</button>
+    <button class="tool" id="spin" aria-pressed="false" disabled>Spin</button>
+  </div>
+  <div id="stage">
+    <div id="empty">
+      <p class="big">Type a patent number to see it in 3D</p>
+      <p>Or drop a patent PDF or drawings here. These open right away:</p>
+      <div id="tries"></div>
+    </div>
+    <div id="busy" hidden><div class="spin"></div><div id="btxt" role="status"></div><button class="btn" id="stop">Stop</button></div>
+  </div>
+  <div class="tools low" id="moves" hidden>
+    <label id="exl">Take apart <input type="range" id="ex" min="0" max="1" step=".005" value="0"></label>
+    <label id="acl"><span id="actxt"></span> <input type="range" id="ac" min="0" max="1" step=".005" value="0"></label>
+  </div>
+  <div class="tools low">
+    <label>Labels <select id="which" disabled><option value="all">on every part</option><option value="selected">on highlighted parts</option><option value="none">off</option></select></label>
+    <label><select id="style" aria-label="What the labels show" disabled><option value="both">numeral and name</option><option value="num">numeral only</option><option value="name">name only</option></select></label>
+    <span class="gap"></span>
+    <label>Save <select id="what" disabled><option value="view">this view</option><option value="six">six views</option></select></label>
+    <button class="btn" id="jpg" disabled>JPG</button><button class="btn main" id="pdf" disabled>PDF</button>
+  </div>
+</div>
+<div class="col" id="right">
+  <div class="sec"><p id="ttl">Parts</p><span id="num"></span></div>
+  <div id="noparts" class="hint">The parts are listed here once a model is open. Click one, or click the part itself, to highlight it.</div>
+  <div id="haveparts" hidden>
+    <div class="sec">
+      <div class="head"><span></span><span>No.</span><span>Part</span><span>Label</span></div>
+      <div id="parts"></div>
+      <p class="hint">Click a square, or the part itself, to highlight it. Names and numerals can be edited.</p>
+      <div class="row"><button class="tool" id="clear" disabled>Clear highlights</button><label class="chk" style="margin:0">Color <input type="color" id="color" value="#d42a2a" style="width:34px;height:26px;padding:1px;border:1px solid #C9CED8;border-radius:6px"></label></div>
+      <label class="chk"><input type="checkbox" id="fade" checked> Fade the other parts</label>
+      <label class="chk"><input type="checkbox" id="plist" checked> Add the parts list to the PDF</label>
+    </div>
+    <div class="sec" id="fixbox">
+      <h2>Something off?</h2>
+      <textarea id="fix" placeholder="The handle should be longer and curve down" aria-label="What to change" maxlength="1500"></textarea>
+      <button class="btn wide" id="dofix" style="margin-top:6px">Ask Claude to fix it</button>
+      <p class="hint" id="fixnote">Uses your API key.</p>
+    </div>
+    <div class="row"><button class="tool" id="save">Save model file</button><button class="tool" id="redo" hidden>Build it again</button></div>
+    <p class="hint" id="note"></p>
+  </div>
+</div>
+</main>
+<div class="fine">Each model is an illustration drawn by Claude from the patent's figures. Proportions are approximate, hidden parts may be assumed, and the patent itself controls. Not legal advice.</div>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
